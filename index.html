@@ -3,158 +3,321 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIGA-ME 360 | Piloto Inteligente de Performance</title>
-  <script src="https://tailwindcss.com"></script>
+  <title>SIGAME 360 | Piloto Inteligente de Performance</title>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0B132B; color: #F8FAFC; }
-    .card-panel { background-color: #131E3A; border: 1px solid #1E2D52; }
-    .siga-glow { box-shadow: 0 0 24px rgba(0, 168, 232, 0.16); }
-    .chat-scroll::-webkit-scrollbar { width: 6px; }
-    .chat-scroll::-webkit-scrollbar-thumb { background-color: #1E2D52; border-radius: 9999px; }
-  </style>
-</head>
-<body class="min-h-screen flex flex-col">
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0B132B;
+      color: #F8FAFC;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background-color: #080E20;
+      border-bottom: 1px solid #1E2D52;
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-title { font-size: 22px; font-weight: 800; letter-spacing: 0.5px; line-height: 1; }
+    .c-cyan { color: #00A8E8; }
+    .c-silver { color: #94A3B8; }
+    .c-green { color: #10B981; }
+    .c-amber { color: #F59E0B; }
+    .brand-sub { font-size: 11px; color: #94A3B8; text-transform: uppercase; letter-spacing: 1.5px; margin-top: 4px; display: block; }
 
-  <header class="border-b border-[#1E2D52] bg-[#080E20] px-6 py-4 sticky top-0 z-20">
-    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-full bg-[#0B132B] border-2 border-[#00A8E8] flex items-center justify-center relative">
-          <span class="font-extrabold text-[#00A8E8] text-xl tracking-tighter">S</span>
-          <span class="w-2.5 h-2.5 bg-[#10B981] rounded-full absolute -top-0.5 -right-0.5"></span>
-        </div>
-        <div>
-          <div class="text-xl font-extrabold tracking-wide leading-none">
-            <span class="text-[#00A8E8]">SIGA</span><span class="text-[#94A3B8]">ME</span> <span class="text-[#10B981]">360</span>
-          </div>
-          <span class="text-[11px] text-[#94A3B8] uppercase tracking-widest">Piloto Inteligente • Modo Demonstração</span>
-        </div>
-      </div>
+    .pista-switcher {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #131E3A;
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #1E2D52;
+    }
+    .pista-label { font-size: 12px; color: #94A3B8; padding: 0 8px; font-weight: 500; }
+    .btn-pista {
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .btn-pista.active { background: #00A8E8; color: #0B132B; }
+    .btn-pista.inactive { background: transparent; color: #94A3B8; }
+    .btn-pista.inactive:hover { color: #FFFFFF; }
 
-      <div class="flex items-center gap-2 bg-[#131E3A] p-1.5 rounded-xl border border-[#1E2D52]">
-        <span class="text-xs text-[#94A3B8] px-2 font-medium hidden sm:inline">Setup da Pista:</span>
-        <button id="btn-oficina" onclick="mudarPista('oficina')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-[#00A8E8] text-[#0B132B]">
-          🔧 Auto Center Premium
-        </button>
-        <button id="btn-seguranca" onclick="mudarPista('seguranca')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-[#94A3B8] hover:text-white">
-          🛡️ Proteção Patrimonial
-        </button>
-      </div>
-    </div>
-  </header>
+    main {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 24px;
+      flex: 1;
+    }
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; }
+      .pista-label { display: none; }
+    }
 
-  <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
-    <div class="lg:col-span-7 flex flex-col gap-6">
-      <div class="card-panel rounded-2xl p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <span id="badge-setor" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#00A8E8]/15 text-[#00A8E8]">
-            Setor: Auto Center Premium & Autopeças
-          </span>
-          <h1 id="nome-empresa" class="text-xl font-bold mt-2 text-white">REcar Auto Center (Simulação Piloto)</h1>
-          <p id="desc-setup" class="text-xs text-[#94A3B8] mt-0.5">Setup Ativo: Pós-Venda Preventivo + Giro Autopeças Interna • Padrão Transparência</p>
-        </div>
-        <button onclick="resetarDemo()" class="text-xs text-[#94A3B8] hover:text-white underline shrink-0">Reiniciar Simulação</button>
-      </div>
+    .col-left { display: flex; flex-direction: column; gap: 20px; }
+    .panel {
+      background-color: #131E3A;
+      border: 1px solid #1E2D52;
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .company-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+    .badge-sector {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 168, 232, 0.15);
+      color: #00A8E8;
+    }
+    .company-name { font-size: 20px; font-weight: 800; color: #FFFFFF; margin-top: 10px; }
+    .company-setup { font-size: 12px; color: #94A3B8; margin-top: 4px; }
+    .btn-reset {
+      background: transparent;
+      border: 1px solid #1E2D52;
+      color: #94A3B8;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 11px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-reset:hover { color: #FFFFFF; border-color: #00A8E8; }
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="card-panel rounded-2xl p-4">
-          <span class="text-xs text-[#94A3B8] font-medium">Faturamento Mês Atual</span>
-          <div id="kpi-faturamento" class="text-2xl font-extrabold text-white mt-1">R$ 92.000</div>
-          <div class="mt-2 flex items-center gap-1.5 text-xs text-[#10B981] font-semibold">
-            <span>▲ Meta Sustentável: <span id="kpi-meta">R$ 115.000</span></span>
-          </div>
-        </div>
-        <div class="card-panel rounded-2xl p-4 border-[#F59E0B]/40">
-          <span class="text-xs text-[#F59E0B] font-semibold">⚠️ Dinheiro Parado na Mesa</span>
-          <div id="kpi-parado" class="text-2xl font-extrabold text-[#F59E0B] mt-1">R$ 18.400</div>
-          <div id="kpi-parado-desc" class="mt-2 text-[11px] text-[#94A3B8]">9 revisões preventivas + 5 orçamentos abertos</div>
-        </div>
-        <div class="card-panel rounded-2xl p-4 border-[#10B981]/40">
-          <span class="text-xs text-[#10B981] font-semibold">💰 Lucro Extra (O SIGA)</span>
-          <div id="kpi-lucro-extra" class="text-2xl font-extrabold text-[#10B981] mt-1">R$ 0</div>
-          <div class="mt-2 text-[11px] text-[#94A3B8]">Lucro líquido gerado após bônus da equipe</div>
-        </div>
-      </div>
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 640px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .kpi-card {
+      background: #131E3A;
+      border: 1px solid #1E2D52;
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .kpi-card.amber { border-color: rgba(245, 158, 11, 0.45); }
+    .kpi-card.green { border-color: rgba(16, 185, 129, 0.45); }
+    .kpi-title { font-size: 12px; font-weight: 600; color: #94A3B8; }
+    .kpi-value { font-size: 26px; font-weight: 800; margin-top: 6px; color: #FFFFFF; }
+    .kpi-sub { font-size: 11px; color: #94A3B8; margin-top: 8px; }
 
-      <div id="box-missao" class="card-panel rounded-2xl p-5 border-l-4 border-l-[#F59E0B]">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-          <div>
-            <span id="status-missao-badge" class="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded bg-[#F59E0B]/20 text-[#F59E0B]">
-              ⏳ Aguardando Autorização do Dono
-            </span>
-            <h2 id="titulo-missao" class="text-base font-bold text-white mt-2">
-              Missão Sugerida: Retorno Preventivo + Giro Estoque Autopeças
-            </h2>
-            <p id="detalhe-missao" class="text-xs text-[#94A3B8] mt-1">
-              Incentivo: Bônus de R$ 50 por revisão agendada ou kit preventivo fechado hoje.
-            </p>
-          </div>
-          <button id="btn-simular-acao" onclick="simularExecucaoEquipe()" disabled class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#1E2D52] text-[#64748B] cursor-not-allowed transition shrink-0">
-            ⚡ Simular Ação da Equipe
-          </button>
-        </div>
-      </div>
+    .mission-box {
+      background: #131E3A;
+      border: 1px solid #1E2D52;
+      border-left: 5px solid #F59E0B;
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      transition: all 0.3s;
+    }
+    .mission-box.active { border-left-color: #10B981; }
+    .mission-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.18);
+      color: #F59E0B;
+    }
+    .mission-box.active .mission-badge { background: rgba(16, 185, 129, 0.18); color: #10B981; }
+    .mission-title { font-size: 16px; font-weight: 700; color: #FFFFFF; margin-top: 8px; }
+    .mission-desc { font-size: 12px; color: #94A3B8; margin-top: 4px; max-width: 480px; }
+    .btn-simular {
+      border: none;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      background: #1E2D52;
+      color: #64748B;
+      cursor: not-allowed;
+      transition: all 0.2s;
+    }
+    .btn-simular.enabled {
+      background: #10B981;
+      color: #0B132B;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    }
+    .btn-simular.enabled:hover { background: #059669; }
 
-      <div class="card-panel rounded-2xl p-5">
-        <div class="flex justify-between items-center mb-4">
-          <div>
-            <h3 class="text-sm font-bold text-white">Placar de Ganho Mútuo (Operação em Campo)</h3>
-            <p class="text-[11px] text-[#94A3B8]">Atualizado via WhatsApp • Zero punição, 100% incentivo sobre margem</p>
-          </div>
-          <span class="text-xs font-semibold text-[#00A8E8]">3 Ativos Hoje</span>
-        </div>
-        <div id="lista-equipe" class="space-y-3"></div>
-      </div>
-    </div>
+    .team-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .team-list { display: flex; flex-direction: column; gap: 12px; }
+    .team-item {
+      background: #0B132B;
+      border: 1px solid #1E2D52;
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .team-info { flex: 1; }
+    .team-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .team-name { font-size: 13px; font-weight: 700; color: #FFFFFF; }
+    .team-role { font-size: 11px; color: #94A3B8; }
+    .progress-bg { width: 100%; height: 8px; background: #1E2D52; border-radius: 999px; margin-top: 10px; overflow: hidden; }
+    .progress-fill { height: 100%; background: #00A8E8; border-radius: 999px; transition: width 0.5s ease; }
+    .team-bonus { text-align: right; padding-left: 14px; border-left: 1px solid #1E2D52; min-width: 110px; }
+    .bonus-label { font-size: 10px; color: #94A3B8; text-transform: uppercase; }
+    .bonus-val { font-size: 15px; font-weight: 800; color: #10B981; margin-top: 2px; }
 
-    <div class="lg:col-span-5 flex flex-col card-panel rounded-2xl overflow-hidden siga-glow h-[640px]">
-      <div class="bg-[#080E20] px-5 py-3.5 border-b border-[#1E2D52] flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-full bg-[#00A8E8]/20 border border-[#00A8E8] flex items-center justify-center font-extrabold text-[#00A8E8]">S</div>
-          <div>
-            <div class="text-sm font-bold text-white flex items-center gap-2">
-              O SIGA <span class="text-[10px] bg-[#10B981]/20 text-[#10B981] px-2 py-0.5 rounded-full">Online 24/7</span>
-            </div>
-            <p class="text-[11px] text-[#94A3B8]">Piloto Inteligente • Governança Ativa</p>
-          </div>
-        </div>
-      </div>
+    /* Chat SIGA */
+    .chat-panel {
+      background: #131E3A;
+      border: 1px solid #1E2D52;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      height: 650px;
+      overflow: hidden;
+      box-shadow: 0 0 28px rgba(0, 168, 232, 0.14);
+    }
+    .chat-head {
+      background: #080E20;
+      padding: 14px 20px;
+      border-bottom: 1px solid #1E2D52;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .siga-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(0, 168, 232, 0.15);
+      border: 1.5px solid #00A8E8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #00A8E8;
+      font-size: 16px;
+    }
+    .online-pill {
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.18);
+      color: #10B981;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+    .chat-body {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: rgba(11, 19, 43, 0.65);
+    }
+    .msg-siga {
+      background: #131E3A;
+      border: 1px solid rgba(0, 168, 232, 0.35);
+      border-radius: 16px;
+      border-top-left-radius: 2px;
+      padding: 14px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #F8FAFC;
+      max-width: 92%;
+    }
+    .msg-siga-tag { font-size: 10px; font-weight: 700; color: #00A8E8; text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.5px; }
+    .msg-dono {
+      background: #00A8E8;
+      color: #0B132B;
+      font-weight: 700;
+      border-radius: 16px;
+      border-top-right-radius: 2px;
+      padding: 11px 15px;
+      font-size: 12.5px;
+      align-self: flex-end;
+      max-width: 82%;
+    }
+    .quick-actions {
+      background: #0E1730;
+      border-top: 1px solid #1E2D52;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn-quick {
+      border: none;
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity 0.2s;
+    }
+    .btn-quick:hover { opacity: 0.85; }
+    .q-green { background: rgba(16, 185, 129, 0.2); color: #10B981; }
+    .q-amber { background: rgba(245, 158, 11, 0.2); color: #F59E0B; }
+    .q-cyan { background: rgba(0, 168, 232, 0.2); color: #00A8E8; }
 
-      <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-3 chat-scroll bg-[#0B132B]/60"></div>
-
-      <div class="px-4 py-2.5 bg-[#0E1730] border-t border-[#1E2D52] flex flex-wrap gap-2">
-        <button onclick="enviarComandoRapido('Pode disparar')" class="text-[11px] font-semibold px-3 py-1.5 rounded-lg bg-[#10B981]/20 text-[#10B981] hover:bg-[#10B981]/30 transition">
-          ✅ "Pode disparar"
-        </button>
-        <button onclick="enviarComandoRapido('Não quero dar bônus hoje')" class="text-[11px] font-semibold px-3 py-1.5 rounded-lg bg-[#F59E0B]/20 text-[#F59E0B] hover:bg-[#F59E0B]/30 transition">
-          ⚠️ Discordar (Ver impacto)
-        </button>
-        <button onclick="enviarComandoRapido('Como está nossa margem?')" class="text-[11px] font-semibold px-3 py-1.5 rounded-lg bg-[#00A8E8]/20 text-[#00A8E8] hover:bg-[#00A8E8]/30 transition">
-          📊 Consultar margem
-        </button>
-      </div>
-
-      <form onsubmit="enviarMensagemForm(event)" class="p-3 bg-[#080E20] border-t border-[#1E2D52] flex gap-2">
-        <input id="chat-input" type="text" placeholder="Converse com O SIGA (ex: Pode disparar)..." class="flex-1 bg-[#131E3A] border border-[#1E2D52] rounded-xl px-4 py-2.5 text-xs text-white placeholder-[#64748B] focus:outline-none focus:border-[#00A8E8]" />
-        <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#00A8E8] hover:bg-[#0090C8] text-[#0B132B] font-bold text-xs transition">Enviar</button>
-      </form>
-    </div>
-  </main>
-
-  <script>
-    const cenarios = {
-      oficina: {
-        setor: "Setor: Auto Center Premium (Luxo & Importados) + Autopeças",
-        empresa: "REcar Auto Center (Simulação Piloto)",
-        setup: "Setup Ativo: Pós-Venda Preventivo + Giro Autopeças Interna • Padrão Transparência",
-        faturamento: 92000,
-        meta: 115000,
-        parado: 18400,
-        paradoDesc: "9 revisões preventivas vencidas + 5 orçamentos abertos",
-        tituloMissao: "Missão Sugerida: Retorno Preventivo + Giro Estoque Autopeças",
-        detalheMissao: "Incentivo: Bônus de R$ 50 por revisão agendada com leva-e-traz ou kit preventivo fechado hoje.",
-        valorTicket: 2450,
-        bonusUnidade: 50,
-        margemPerc: 0.34,
-        msgInicial: "Fala, Chefe! Telemetria da <strong>REcar</strong> atualizada às 07h30. Cruzei o histórico de atendimentos e identifiquei <strong>9 clientes na janela de revisão preventiva</strong> + 5 orçamentos aguardando retorno (<strong>R$ 18.400 na mesa</strong>).<br><br>Preparei uma ação 100% no seu padrão de transparência (sem empurrar serviço): o atendimento dispara o lembrete preventivo com opção de <strong>leva-e-traz</strong> e os mecânicos ganham <strong>R$ 50 de bônus</strong> por diagnóstico completo usando peças do nosso estoque.<br><br><strong>Autoriza o disparo dessa missão agora?</strong>",
-        equipe: [
+    .chat-form {
+      background: #080E20;
+      border-top: 1px solid #1E2D52;
+      padding: 12px 14px;
+      display: flex;
+      gap: 8px;
+    }
+    .chat-input {
+      flex: 1;
+      background: #131E3A;
+      border: 1px solid #1E2D52;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      color: #FFFFFF;
+      font-family: inherit;
+      outline: none;
+    }
+    .chat-input:focus { border-color: #00A8E8; }
+    .btn-send {
+      background: #00A8E8;
+      color: #0B132B;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
