@@ -1,323 +1,156 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIGAME 360 | Piloto Inteligente de Performance</title>
-  <link href="https://googleapis.com" rel="stylesheet">
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #0B132B;
-      color: #F8FAFC;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-    header {
-      background-color: #080E20;
-      border-bottom: 1px solid #1E2D52;
-      padding: 16px 24px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-    .header-inner {
-      max-width: 1280px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-    .brand { display: flex; align-items: center; gap: 14px; }
-    .brand-title { font-size: 22px; font-weight: 800; letter-spacing: 0.5px; line-height: 1; }
-    .c-cyan { color: #00A8E8; }
-    .c-silver { color: #94A3B8; }
-    .c-green { color: #10B981; }
-    .c-amber { color: #F59E0B; }
-    .brand-sub { font-size: 11px; color: #94A3B8; text-transform: uppercase; letter-spacing: 1.5px; margin-top: 4px; display: block; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIGAME 360 | Piloto Inteligente</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <div class="logo"><span class="cyan">SIGA</span><span class="silver">ME</span> <span class="green">360</span></div>
+      <div class="tabs">
+        <button id="t-ofi" class="tab active" onclick="setPista('ofi')">Auto Center Premium</button>
+        <button id="t-seg" class="tab" onclick="setPista('seg')">Protecao Patrimonial</button>
+      </div>
+    </div>
+  </header>
 
-    .pista-switcher {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: #131E3A;
-      padding: 6px;
-      border-radius: 12px;
-      border: 1px solid #1E2D52;
-    }
-    .pista-label { font-size: 12px; color: #94A3B8; padding: 0 8px; font-weight: 500; }
-    .btn-pista {
-      border: none;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s;
-      font-family: inherit;
-    }
-    .btn-pista.active { background: #00A8E8; color: #0B132B; }
-    .btn-pista.inactive { background: transparent; color: #94A3B8; }
-    .btn-pista.inactive:hover { color: #FFFFFF; }
+  <main class="wrap">
+    <div>
+      <div class="card">
+        <small class="cyan" id="setor"></small>
+        <h2 id="empresa" style="margin: 6px 0;"></h2>
+        <small class="silver" id="setup"></small>
+      </div>
 
-    main {
-      max-width: 1280px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 24px;
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 24px;
-      flex: 1;
-    }
-    @media (max-width: 960px) {
-      main { grid-template-columns: 1fr; }
-      .pista-label { display: none; }
-    }
+      <div class="kpis">
+        <div class="card" style="margin:0"><small class="silver">Faturamento Mes</small><div class="kpi-val" id="k-fat"></div></div>
+        <div class="card" style="margin:0"><small class="amber">Dinheiro Parado</small><div class="kpi-val amber" id="k-par"></div></div>
+        <div class="card" style="margin:0"><small class="green">Lucro Extra (SIGA)</small><div class="kpi-val green" id="k-luc">R$ 0</div></div>
+      </div>
 
-    .col-left { display: flex; flex-direction: column; gap: 20px; }
-    .panel {
-      background-color: #131E3A;
-      border: 1px solid #1E2D52;
-      border-radius: 16px;
-      padding: 20px;
-    }
-    .company-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
-    .badge-sector {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(0, 168, 232, 0.15);
-      color: #00A8E8;
-    }
-    .company-name { font-size: 20px; font-weight: 800; color: #FFFFFF; margin-top: 10px; }
-    .company-setup { font-size: 12px; color: #94A3B8; margin-top: 4px; }
-    .btn-reset {
-      background: transparent;
-      border: 1px solid #1E2D52;
-      color: #94A3B8;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 11px;
-      cursor: pointer;
-      font-family: inherit;
-    }
-    .btn-reset:hover { color: #FFFFFF; border-color: #00A8E8; }
+      <div id="box-m" class="card missao">
+        <div>
+          <small id="m-st" class="amber">Aguardando OK do Dono</small>
+          <h3 id="m-tit" style="margin: 6px 0; font-size: 15px;"></h3>
+          <small id="m-desc" class="silver"></small>
+        </div>
+        <button id="btn-sim" class="btn-acao" onclick="simular()" disabled>Simular Acao da Equipe</button>
+      </div>
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    @media (max-width: 640px) { .kpi-grid { grid-template-columns: 1fr; } }
-    .kpi-card {
-      background: #131E3A;
-      border: 1px solid #1E2D52;
-      border-radius: 16px;
-      padding: 18px;
-    }
-    .kpi-card.amber { border-color: rgba(245, 158, 11, 0.45); }
-    .kpi-card.green { border-color: rgba(16, 185, 129, 0.45); }
-    .kpi-title { font-size: 12px; font-weight: 600; color: #94A3B8; }
-    .kpi-value { font-size: 26px; font-weight: 800; margin-top: 6px; color: #FFFFFF; }
-    .kpi-sub { font-size: 11px; color: #94A3B8; margin-top: 8px; }
+      <div class="card">
+        <h3 style="font-size: 14px; margin-bottom: 8px;">Placar de Ganho Mutuo (Equipe)</h3>
+        <div id="equipe"></div>
+      </div>
+    </div>
 
-    .mission-box {
-      background: #131E3A;
-      border: 1px solid #1E2D52;
-      border-left: 5px solid #F59E0B;
-      border-radius: 16px;
-      padding: 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-      transition: all 0.3s;
-    }
-    .mission-box.active { border-left-color: #10B981; }
-    .mission-badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      padding: 4px 10px;
-      border-radius: 6px;
-      background: rgba(245, 158, 11, 0.18);
-      color: #F59E0B;
-    }
-    .mission-box.active .mission-badge { background: rgba(16, 185, 129, 0.18); color: #10B981; }
-    .mission-title { font-size: 16px; font-weight: 700; color: #FFFFFF; margin-top: 8px; }
-    .mission-desc { font-size: 12px; color: #94A3B8; margin-top: 4px; max-width: 480px; }
-    .btn-simular {
-      border: none;
-      padding: 12px 16px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 700;
-      font-family: inherit;
-      background: #1E2D52;
-      color: #64748B;
-      cursor: not-allowed;
-      transition: all 0.2s;
-    }
-    .btn-simular.enabled {
-      background: #10B981;
-      color: #0B132B;
-      cursor: pointer;
-      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
-    }
-    .btn-simular.enabled:hover { background: #059669; }
+    <div class="chat">
+      <div class="chat-head">O SIGA <span class="green" style="font-size:11px;">● Online 24/7</span></div>
+      <div id="msgs" class="chat-msgs"></div>
+      <div class="quick">
+        <button class="qbtn" onclick="enviar('Pode disparar')">Pode disparar</button>
+        <button class="qbtn" onclick="enviar('Nao quero dar bonus hoje')">Discordar (Ver impacto)</button>
+        <button class="qbtn" onclick="enviar('Como esta a margem?')">Consultar margem</button>
+      </div>
+      <form class="chat-form" onsubmit="formSend(event)">
+        <input id="inp" placeholder="Converse com O SIGA..." />
+        <button type="submit">Enviar</button>
+      </form>
+    </div>
+  </main>
 
-    .team-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    .team-list { display: flex; flex-direction: column; gap: 12px; }
-    .team-item {
-      background: #0B132B;
-      border: 1px solid #1E2D52;
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
+  <script>
+    const dados = {
+      ofi: {
+        setor: "AUTO CENTER PREMIUM & AUTOPECAS",
+        empresa: "REcar Auto Center (Simulacao Piloto)",
+        setup: "Pós-Venda Preventivo + Giro Autopeças Interna",
+        fat: 92000, par: 18400, ticket: 2450, bonus: 50, margem: 0.34,
+        tit: "Missao: Retorno Preventivo + Giro Autopeças",
+        desc: "Bonus de R$ 50 por revisao agendada com leva-e-traz hoje.",
+        msg: "Fala, Chefe! Identifiquei 9 revisoes preventivas vencidas e 5 orcamentos abertos na REcar (R$ 18.400 na mesa). Se liberarmos R$ 50 de bonus por fechamento usando nosso estoque hoje, projetamos R$ 6.100 no caixa. Posso disparar no WhatsApp da equipe?",
+        time: [
+          { nome: "Atendimento / Patio", cargo: "Agendamento & Leva-e-Traz", b: 100 },
+          { nome: "Mecanico Lider", cargo: "Diagnostico + Pecas Loja", b: 50 },
+          { nome: "Consultor Autopecas", cargo: "Kits Preventivos", b: 50 }
+        ]
+      },
+      seg: {
+        setor: "SEGURANCA ELETRONICA & PATRIMONIAL",
+        empresa: "Alpha Protecao Patrimonial",
+        setup: "Recorrencia + Upsell Tecnico em Campo",
+        fat: 84500, par: 14200, ticket: 1850, bonus: 45, margem: 0.35,
+        tit: "Missao: Destravar R$ 14.200 em Orcamentos",
+        desc: "Bonus de R$ 45 por contrato fechado hoje ate 18h.",
+        msg: "Bom dia, Chefe! Temos 11 orcamentos de cameras e portao parados (R$ 14.200). Se eu disparar uma missao relampago com R$ 45 de bonus no Pix por fechamento hoje, recuperamos cerca de R$ 5.500. Posso disparar?",
+        time: [
+          { nome: "Carlos Mendes", cargo: "Tecnico Lider", b: 90 },
+          { nome: "Rafael Souza", cargo: "Comercial", b: 45 },
+          { nome: "Diego Lima", cargo: "Instalacao", b: 0 }
+        ]
+      }
+    };
+    let atual = 'ofi', st = {};
+    const fmt = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+    function setPista(p) {
+      atual = p;
+      document.getElementById('t-ofi').className = p === 'ofi' ? 'tab active' : 'tab';
+      document.getElementById('t-seg').className = p === 'seg' ? 'tab active' : 'tab';
+      st = JSON.parse(JSON.stringify(dados[p]));
+      st.luc = 0; st.ativa = false; st.i = 0;
+      document.getElementById('setor').innerText = st.setor;
+      document.getElementById('empresa').innerText = st.empresa;
+      document.getElementById('setup').innerText = st.setup;
+      document.getElementById('m-tit').innerText = st.tit;
+      document.getElementById('m-desc').innerText = st.desc;
+      document.getElementById('m-st').innerText = 'Aguardando OK do Dono';
+      document.getElementById('box-m').className = 'card missao';
+      const b = document.getElementById('btn-sim'); b.disabled = true; b.className = 'btn-acao';
+      render();
+      document.getElementById('msgs').innerHTML = '';
+      addMsg('s', st.msg);
     }
-    .team-info { flex: 1; }
-    .team-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .team-name { font-size: 13px; font-weight: 700; color: #FFFFFF; }
-    .team-role { font-size: 11px; color: #94A3B8; }
-    .progress-bg { width: 100%; height: 8px; background: #1E2D52; border-radius: 999px; margin-top: 10px; overflow: hidden; }
-    .progress-fill { height: 100%; background: #00A8E8; border-radius: 999px; transition: width 0.5s ease; }
-    .team-bonus { text-align: right; padding-left: 14px; border-left: 1px solid #1E2D52; min-width: 110px; }
-    .bonus-label { font-size: 10px; color: #94A3B8; text-transform: uppercase; }
-    .bonus-val { font-size: 15px; font-weight: 800; color: #10B981; margin-top: 2px; }
-
-    /* Chat SIGA */
-    .chat-panel {
-      background: #131E3A;
-      border: 1px solid #1E2D52;
-      border-radius: 16px;
-      display: flex;
-      flex-direction: column;
-      height: 650px;
-      overflow: hidden;
-      box-shadow: 0 0 28px rgba(0, 168, 232, 0.14);
+    function render() {
+      document.getElementById('k-fat').innerText = fmt(st.fat);
+      document.getElementById('k-par').innerText = fmt(st.par);
+      document.getElementById('k-luc').innerText = fmt(st.luc);
+      document.getElementById('equipe').innerHTML = st.time.map(m => `<div class="membro"><div><b>${m.nome}</b><br><small class="silver">${m.cargo}</small></div><div class="green"><b>${fmt(m.b)}</b></div></div>`).join('');
     }
-    .chat-head {
-      background: #080E20;
-      padding: 14px 20px;
-      border-bottom: 1px solid #1E2D52;
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    function addMsg(quem, txt) {
+      const d = document.createElement('div');
+      d.className = quem === 's' ? 'msg-s' : 'msg-d';
+      d.innerText = txt;
+      const box = document.getElementById('msgs'); box.appendChild(d); box.scrollTop = box.scrollHeight;
     }
-    .siga-avatar {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: rgba(0, 168, 232, 0.15);
-      border: 1.5px solid #00A8E8;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      color: #00A8E8;
-      font-size: 16px;
+    function simular() {
+      if (!st.ativa) return;
+      const m = st.time[st.i % st.time.length]; st.i++;
+      const l = Math.round(st.ticket * st.margem - st.bonus);
+      st.fat += st.ticket; st.par = Math.max(0, st.par - st.ticket); st.luc += l; m.b += st.bonus;
+      render();
+      addMsg('s', `Atualizacao ao vivo: ${m.nome} fechou ${fmt(st.ticket)}! Bonus liberado: +${fmt(st.bonus)} | Lucro liquido novo no caixa: +${fmt(l)}.`);
     }
-    .online-pill {
-      font-size: 10px;
-      font-weight: 700;
-      background: rgba(16, 185, 129, 0.18);
-      color: #10B981;
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-left: 6px;
+    function enviar(txt) {
+      addMsg('d', txt);
+      const t = txt.toLowerCase();
+      setTimeout(() => {
+        if (t.includes('disparar') || t.includes('pode')) {
+          st.ativa = true;
+          document.getElementById('box-m').className = 'card missao ativa';
+          document.getElementById('m-st').innerText = 'Missao Ativa no WhatsApp';
+          const b = document.getElementById('btn-sim'); b.disabled = false; b.className = 'btn-acao on';
+          addMsg('s', 'Autorizacao confirmada! Missao disparada no WhatsApp da equipe. Clique agora no botao verde "Simular Acao da Equipe" ao lado para ver o resultado!');
+        } else if (t.includes('nao') || t.includes('não') || t.includes('discord')) {
+          addMsg('s', `Entendido, voce esta no comando. Impacto projetado sem bonus: a conversao cai de 38% para 9%, deixando cerca de ${fmt(Math.round(st.par * 0.34))} de margem na mesa esta semana. Confirma enviar sem bonus?`);
+        } else {
+          addMsg('s', `Raio-X: Faturamento em ${fmt(st.fat)} e ${fmt(st.par)} recuperaveis. Todo bonus sugerido sai apenas da margem incremental.`);
+        }
+      }, 300);
     }
-    .chat-body {
-      flex: 1;
-      padding: 16px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      background: rgba(11, 19, 43, 0.65);
-    }
-    .msg-siga {
-      background: #131E3A;
-      border: 1px solid rgba(0, 168, 232, 0.35);
-      border-radius: 16px;
-      border-top-left-radius: 2px;
-      padding: 14px;
-      font-size: 12.5px;
-      line-height: 1.55;
-      color: #F8FAFC;
-      max-width: 92%;
-    }
-    .msg-siga-tag { font-size: 10px; font-weight: 700; color: #00A8E8; text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.5px; }
-    .msg-dono {
-      background: #00A8E8;
-      color: #0B132B;
-      font-weight: 700;
-      border-radius: 16px;
-      border-top-right-radius: 2px;
-      padding: 11px 15px;
-      font-size: 12.5px;
-      align-self: flex-end;
-      max-width: 82%;
-    }
-    .quick-actions {
-      background: #0E1730;
-      border-top: 1px solid #1E2D52;
-      padding: 10px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .btn-quick {
-      border: none;
-      padding: 7px 11px;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-      transition: opacity 0.2s;
-    }
-    .btn-quick:hover { opacity: 0.85; }
-    .q-green { background: rgba(16, 185, 129, 0.2); color: #10B981; }
-    .q-amber { background: rgba(245, 158, 11, 0.2); color: #F59E0B; }
-    .q-cyan { background: rgba(0, 168, 232, 0.2); color: #00A8E8; }
-
-    .chat-form {
-      background: #080E20;
-      border-top: 1px solid #1E2D52;
-      padding: 12px 14px;
-      display: flex;
-      gap: 8px;
-    }
-    .chat-input {
-      flex: 1;
-      background: #131E3A;
-      border: 1px solid #1E2D52;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 12.5px;
-      color: #FFFFFF;
-      font-family: inherit;
-      outline: none;
-    }
-    .chat-input:focus { border-color: #00A8E8; }
-    .btn-send {
-      background: #00A8E8;
-      color: #0B132B;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      font-weight: 800;
-      cursor: pointer;
-      font-family: inherit;
-    }
+    function formSend(e) { e.preventDefault(); const i = document.getElementById('inp'); if (i.value.trim()) { enviar(i.value.trim()); i.value = ''; } }
+    setPista('ofi');
+  </script>
+</body>
+</html>
